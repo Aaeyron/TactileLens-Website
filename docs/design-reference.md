@@ -48,7 +48,8 @@ No other accent colours. White text only on the blue hero and blue buttons.
 
 ## Images
 
-Images in `public/images/` are real app screenshots, already in phone frames.
+Images live in `public/images/`: the logo in `brand/` and real app screenshots,
+already in phone frames, in `screens/`.
 Use them exactly as given: don't redraw them, put them in another mockup or
 create fake app screens. Every image needs alt text. The site icons are
 `src/app/favicon.ico` and `src/app/apple-icon.png`.
