@@ -1,1762 +1,623 @@
-@import "tailwindcss";
-
-/* Tuned fallback for Atkinson Hyperlegible Next (body font, display: swap).
-   Local Arial is scaled and given the web font's vertical metrics, so text
-   keeps the same size and line positions when the real font arrives.
-   Values were calculated from the font file (unitsPerEm 1000, ascent 984,
-   descent -316, lineGap 0) with Next.js's own fallback algorithm (fontkit,
-   average width of "aaabcdeeeefghiijklmnnoopqrrssttuvwxyz" vs Arial).
-   Liberation Sans is metric-compatible with Arial (Linux). */
-@font-face {
-  font-family: "Atkinson Hyperlegible Next Fallback";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
-  size-adjust: 99.36%;
-  ascent-override: 99.04%;
-  descent-override: 31.8%;
-  line-gap-override: 0%;
-}
-
-/* =========================================================================
- * Design tokens — the single source of truth for every design value.
- * Palette: white first; the app logo's dark blue (#003797) is the
- * secondary/accent color, plus its darker shades (hover, pressed). Headings
- * and body text are dark navy. Section bands alternate white, mist (#F6F8FB)
- * and soft blue (#EDF3FB); deep blue is only for the "Ready to try" band and
- * the navbar. No gradients or patterns.
+/* TactileLens website: simple, calm and easy to read.
  *
- * Contrast (WCAG 2.2 AA), verified by `npm run check:contrast`:
- * - Blue #003797 on white and white on blue are both 10.5:1.
- * - Body text #0f1f36 is 16.5:1 and muted text #4a5a72 is 7.0:1 on white.
- * - On both tints: body ≥14.8:1, muted ≥6.28:1, blue ≥9.44:1.
- * - --color-border and --color-divider are light lines made from the same
- *   blue (decorative); controls use the full blue.
- * ========================================================================= */
+ * Only three colours:
+ *   1. Brand blue  #003797 (the hero fades from #165CC4 into it)
+ *   2. Dark navy   #10213D for all text
+ *   3. Light       #F4F7FC background, with white #FFFFFF for panels
+ *
+ * Contrast (WCAG AA): navy on white 16.1:1, navy on #F4F7FC 15.0:1,
+ * blue on white 10.5:1, white on #003797 10.5:1, white on #165CC4 6.3:1.
+ */
+
 :root {
-  color-scheme: light;
-  interpolate-size: allow-keywords; /* lets <details> animate to height: auto */
-
-  /* The two colors */
+  --blue: #003797;
+  --blue-light: #165cc4;
+  --navy: #10213d;
+  --bg: #f4f7fc;
   --white: #ffffff;
-  --blue: #003797; /* app logo blue */
-  --blue-hover: #002a75;
-  --blue-pressed: #00205c;
-  --ink: #0f1f36; /* body text */
-  --ink-muted: #4a5a72; /* secondary text (7.0:1 on white) */
-  --blue-border: #ccd7ea; /* light border: 20% of the blue on white */
-  --mist: #f6f8fb; /* very light cool gray section tone */
-  --soft-blue: #edf3fb; /* soft blue section tone, button hover on blue */
 
-  /* Roles (components use these) */
-  --color-bg: var(--white);
-  --color-text: var(--ink);
-  --color-text-muted: var(--ink-muted);
-  --color-text-inverse: var(--white);
-  --color-brand: var(--blue); /* buttons, step numbers, accents */
-  --color-brand-hover: var(--blue-hover);
-  --color-brand-active: var(--blue-pressed); /* pressed; also gets an inset shadow */
-  --color-brand-text: var(--blue); /* links, eyebrows, chips, key terms */
-  --color-border: var(--blue-border);
-  --color-divider: rgb(0 55 151 / 0.1); /* 1px line between sections */
-  --color-focus: var(--blue);
-  --color-nav-border: rgb(0 55 151 / 0.14); /* mobile menu panel edge */
-  --color-nav-active: rgb(0 55 151 / 0.08); /* current page pill (white panel) */
-  --color-nav-hover: rgb(0 55 151 / 0.04); /* hover pill (white panel) */
-
-  /* Spacing: 4/8px scale */
-  --space-1: 0.25rem; /*   4px */
-  --space-2: 0.5rem; /*    8px */
-  --space-3: 0.75rem; /*  12px */
-  --space-4: 1rem; /*     16px */
-  --space-5: 1.5rem; /*   24px */
-  --space-6: 2rem; /*     32px */
-  --space-7: 3rem; /*     48px */
-  --space-8: 4rem; /*     64px */
-  --space-9: 6rem; /*     96px */
-  --space-10: 8rem; /*   128px */
-  /* Spacing roles, all built from the scale above */
-  --section-pad-y: clamp(4.5rem, 9vw, 7.5rem); /* 72→120px above/below sections */
-  --section-header-gap: clamp(2.5rem, 4vw, var(--space-7)); /* 40→48px header to content */
-  --card-padding: clamp(var(--space-5), 2.5vw, var(--space-6)); /* 24→32px, download card */
-
-  /* Typography */
-  /* Body: Atkinson Hyperlegible Next (Braille Institute, for low-vision readers).
-     Display: Manrope for headings, buttons and the navbar. Both via next/font. */
-  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-heading), var(--font-sans);
-  --text-sm: 0.875rem; /*   14px: eyebrows, nav, footer */
-  --text-base: 1.0625rem; /* 17px: body */
-  --text-lg: 1.25rem; /*    20px: lead paragraph, h3 and item titles */
-  --text-xl: 1.5rem; /*     24px: larger subheadings, quotes */
-  --text-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); /* 28→44px: h2 */
-  --text-h1: clamp(2rem, 1.4rem + 2.6vw, 3.5rem); /*     32→56px: inner page h1 */
-  --text-3xl: clamp(2rem, 1.2rem + 3.6vw, 4rem); /*      32→64px: home hero h1 */
-  --leading-heading: 1.2; /* h2 */
-  --leading-tight: 1.15;
-  --leading-snug: 1.3;
-  --leading-normal: 1.6;
-  --weight-regular: 400;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-  --weight-extrabold: 800; /* page and hero h1 (Manrope) */
-  --measure: 68ch; /* text: paragraphs, headers, intros */
-  --width-narrow: 52rem; /* single-column blocks: FAQ, lists, callouts, quotes */
-  --font-print: Georgia, "Times New Roman", serif; /* mock "printed page" text */
-  --font-braille: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
-
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 999px;
-
-  /* Elevation: each level stacks 2-3 soft layers tinted with the brand blue
-     (never black). White cards also get --shadow-highlight, a crisp 1px
-     inner top edge, listed first: box-shadow: var(--shadow-highlight), var(--shadow-sm).
-     Content sits open on the page, so only real objects cast shadows:
-     xs: buttons at rest
-     sm: buttons on hover
-     md: navbar pill
-     lg: phone frames, the download card, the mobile menu panel */
-  --shadow-xs: 0 1px 2px rgb(0 55 151 / 0.05);
-  --shadow-sm: 0 1px 2px rgb(0 55 151 / 0.06), 0 8px 24px rgb(0 55 151 / 0.08);
-  --shadow-md: 0 2px 4px rgb(0 55 151 / 0.06), 0 12px 32px rgb(0 55 151 / 0.12);
-  --shadow-lg: 0 4px 8px rgb(0 55 151 / 0.06), 0 16px 40px rgb(0 55 151 / 0.1), 0 32px 64px rgb(0 55 151 / 0.06);
-  --shadow-highlight: inset 0 1px 0 rgb(255 255 255 / 0.6);
-  --shadow-pressed: inset 0 2px 4px rgb(0 32 92 / 0.35);
-  --border-accent: 2px solid var(--color-brand); /* top edge of cards and boxes */
-
-  /* Motion */
-  --duration-fast: 150ms;
-  --duration-medium: 250ms;
-  --duration-reveal: 650ms; /* section fade-in */
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); /* gentle ease-out for reveals */
-  --reveal-distance: 10px; /* small upward move */
-  --duration-page: 300ms; /* page transition on navigation */
-  --page-distance: 8px;
-
-  /* Layout */
-  --container-max: 1120px; /* max content width */
-  --gutter: 1.25rem; /* 20px; 32px from 768px */
-  --header-height: 56px; /* navbar bar; 64px from 960px (px: SmoothScroll.tsx reads it) */
-  --hero-overlap: 6rem; /* how far the Home hero color blocks overlap the image panel */
-  --tap-target: 44px;
-  --button-height: 48px;
-  --qr-size: 10.5rem;
-
-  /* Component: phone mockup (generic, not any real device) */
-  --device-width: 240px;
-  --device-bezel: 12px;
-  --device-radius: 44px;
-  --device-frame: var(--blue-pressed);
-  --device-hole: 10px; /* punch-hole camera */
-  --device-button-gap: 3.5rem; /* power button to volume button */
-}
-
-@media (min-width: 960px) {
-  :root {
-    --device-width: 272px;
-    --header-height: 64px;
-  }
+  --line: rgb(16 33 61 / 0.12); /* thin divider made from the navy */
+  --shadow: 0 10px 30px rgb(16 33 61 / 0.07), 0 1px 3px rgb(16 33 61 / 0.05);
+  --radius: 8px; /* only slightly rounded */
+  --radius-small: 6px;
+  --container: 1100px;
+  --gutter: 1.25rem;
+  --section-space: clamp(4.5rem, 10vw, 7.5rem);
+  --heading-gap: clamp(2.5rem, 5vw, 3.75rem);
+  --hero-overlap: clamp(4rem, 12vw, 9rem); /* how far the hero phones reach into Features */
+  --header-offset: 2rem;
+  --font: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @media (min-width: 768px) {
   :root {
-    --gutter: var(--space-6);
+    --gutter: 2rem;
+    --header-offset: 6rem;
   }
 }
 
-/* =========================================================================
- * Base
- * ========================================================================= */
+/* ---------- Base ---------- */
 
-/* Smooth scrolling for anchor links. This CSS version is the fallback when
-   Lenis is off (touch devices, reduced motion); while Lenis runs it adds
-   the .lenis class to <html> and handles smoothing itself. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--header-offset);
 }
 
-/* Lenis (see SmoothScroll.tsx): turn off CSS smoothing so they don't fight.
-   Rules from lenis/dist/lenis.css. */
-html.lenis {
-  scroll-behavior: auto;
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-
-.lenis [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
-/* Anchor targets focused after a smooth scroll show no outline (like a
-   native fragment jump); real controls keep their focus ring. */
-[data-scroll-focus]:focus {
-  outline: none;
-}
-
-/* Anchor targets and keyboard-focused elements stop below the floating navbar */
-:where([id], a, button, summary, [tabindex]) {
-  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  background: var(--bg);
+  color: var(--navy);
+  font-family: var(--font);
+  font-size: 1.125rem; /* 18px */
+  font-weight: 400;
+  line-height: 1.6;
 }
 
-/* Headings, buttons and the navbar use the display font */
 h1,
 h2,
 h3,
-.button,
-.navbar,
-.footer-brand {
-  font-family: var(--font-display);
-}
-
-h2,
-h3 {
-  letter-spacing: -0.01em;
+p,
+ul,
+ol,
+figure {
+  margin: 0;
 }
 
 h1,
 h2,
 h3 {
-  overflow-wrap: break-word;
+  font-weight: 600;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
-::selection {
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
+h1 {
+  font-size: clamp(2.375rem, 1.4rem + 4.4vw, 4.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.375rem;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--blue);
+}
+
+ul[role="list"],
+ol[role="list"] {
+  padding: 0;
+  list-style: none;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.site-body {
-  display: flex;
-  min-height: 100vh;
-  flex-direction: column;
-}
-
-.site-main {
-  flex: 1;
-}
-
-.site-main:focus {
+main:focus {
   outline: none;
-}
-
-.site-container {
-  width: 100%;
-  max-width: calc(var(--container-max) + 2 * var(--gutter)); /* 1120px of content */
-  margin-inline: auto;
-  padding-inline: var(--gutter);
 }
 
 .visually-hidden {
   position: absolute;
-  overflow: hidden;
   width: 1px;
   height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
+  overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* =========================================================================
- * Skip link — hidden until focused with the keyboard
- * ========================================================================= */
+.container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- Skip link ---------- */
 
 .skip-link {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: 0.75rem;
+  left: 0.75rem;
   z-index: 100;
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-  font-weight: var(--weight-semibold);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
   text-decoration: none;
   transform: translateY(-200%);
 }
 
 .skip-link:focus {
-  transform: translateY(0);
+  transform: none;
+  outline: 3px solid var(--navy);
 }
 
-/* =========================================================================
- * Brand: braille text
- * ========================================================================= */
-
-.braille-text {
-  color: var(--color-brand);
-  font-family: var(--font-braille);
-  letter-spacing: 0.1em;
-}
-
-/* =========================================================================
- * Button
- * ========================================================================= */
+/* ---------- Buttons ---------- */
 
 .button {
   display: inline-flex;
-  min-height: var(--button-height);
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.2;
-  text-align: center;
   text-decoration: none;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease);
+  white-space: nowrap;
+  transition: background-color 150ms ease;
 }
 
-/* Every button lifts 1px on hover and settles back when pressed */
-.button:hover {
-  transform: translateY(-1px);
+.button-blue {
+  background: var(--blue);
+  color: var(--white);
 }
 
-.button:active {
-  transform: translateY(0);
+.button-blue:hover {
+  background: var(--navy);
 }
 
-.button--primary {
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-  box-shadow: var(--shadow-xs);
-}
-
-.button--primary:hover {
-  background: var(--color-brand-hover);
-  box-shadow: var(--shadow-sm);
-}
-
-.button--primary:active {
-  background: var(--color-brand-active);
-  box-shadow: var(--shadow-pressed);
-}
-
-.button--secondary {
-  border-color: var(--color-brand);
-  background: var(--color-bg);
-  color: var(--color-brand-text);
-  box-shadow: var(--shadow-xs);
-}
-
-.button--secondary:hover {
-  border-color: var(--color-brand);
-  background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
-}
-
-.button--secondary:active {
-  background: var(--color-bg);
-  box-shadow: var(--shadow-pressed);
-}
-
-/* White button for deep blue areas (the "Ready to try" band, the navbar) */
-.button--inverse {
+.button-white {
+  min-height: 56px;
+  padding-inline: 2rem;
   background: var(--white);
   color: var(--blue);
-  box-shadow: var(--shadow-xs);
+  font-size: 1.0625rem;
 }
 
-.button--inverse:hover {
-  background: var(--soft-blue);
-  box-shadow: var(--shadow-sm);
+.button-white:hover {
+  background: var(--bg);
 }
 
-.button--inverse:active {
-  background: var(--soft-blue);
-  box-shadow: var(--shadow-pressed);
-}
-
-.button--sm {
-  min-height: var(--tap-target);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
-}
-
-/* =========================================================================
- * Section
- * ========================================================================= */
-
-.section {
-  padding-block: var(--section-pad-y);
-  background: var(--color-bg);
-}
-
-/* Section tones: full-width bands set with data-tone (Section, PageHeader,
-   HeroSection, CtaBanner). A tinted band also redefines --color-bg, so small
-   details (chips, avatars, the braille diagram) blend into it; real objects
-   (phone screens, the Download card) stay white. Pages never place two bands
-   of the same tone next to each other, and the first band is white. */
-[data-tone="mist"] {
-  --color-bg: var(--mist);
-}
-
-[data-tone="soft"] {
-  --color-bg: var(--soft-blue);
-}
-
-/* Navy band for key moments: white text, links, accents and focus rings */
-[data-tone="navy"] {
-  --color-bg: var(--blue-pressed);
-  --color-text: var(--white);
-  --color-text-muted: rgb(255 255 255 / 0.85);
-  --color-brand: var(--white);
-  --color-brand-text: var(--white);
-  --color-brand-hover: var(--white);
-  --color-border: rgb(255 255 255 / 0.24);
-  --color-focus: var(--white);
-  background: var(--color-bg);
-}
-
-[data-tone="mist"],
-[data-tone="soft"] {
-  /* Phones and the Download card lift a little more on a tint */
-  --shadow-lg: 0 4px 8px rgb(0 55 151 / 0.08), 0 16px 40px rgb(0 55 151 / 0.14), 0 32px 64px rgb(0 55 151 / 0.1);
-  background: var(--color-bg);
-}
-
-/* A 1px divider only where two bands of the same tone meet; everywhere else
-   the color change is enough. */
-[data-tone="white"] + [data-tone="white"],
-[data-tone="mist"] + [data-tone="mist"],
-[data-tone="soft"] + [data-tone="soft"] {
-  border-top: 1px solid var(--color-divider);
-}
-
-.section-header {
-  margin-bottom: var(--section-header-gap);
-}
-
-.section-heading-copy {
-  min-width: 0;
-  max-width: var(--measure);
-}
-
-.section-eyebrow {
-  color: var(--color-brand-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.section-title {
-  margin-top: var(--space-3);
-  color: var(--color-text);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-extrabold);
-  line-height: var(--leading-heading);
-  letter-spacing: -0.02em;
-}
-
-/* Accent rule under section and page titles: a thin 1px line with a short
-   3px segment at its start. Blue on white sections, white on blue ones
-   (the colors follow the section tokens). Decorative, empty content. */
-.section-title::after,
-.page-title::after {
-  display: block;
-  width: min(16rem, 100%);
-  height: 3px;
-  margin-top: var(--space-4);
-  border-left: 2.5rem solid var(--color-brand-text);
-  box-shadow: inset 0 -1px 0 var(--color-border);
-  content: "";
-}
-
-.section-description {
-  margin-top: var(--space-4);
-  color: var(--color-text-muted);
-}
-
-.section-footer {
-  margin-top: var(--space-6);
-}
-
-/* =========================================================================
- * Open items — reasons, features, tips, people, facts
- * No boxes: each item sits on the white page under a thin top line that
- * starts with a short blue segment, then a blue number or label, a heading
- * and a short description. Items flow into columns on wider screens.
- * ========================================================================= */
-
-.item-grid {
-  display: grid;
-  gap: var(--space-7) var(--space-6);
-}
-
-@media (min-width: 640px) {
-  .item-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 960px) {
-  .item-grid--3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .item-grid--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* The shared open-item frame: a thin top line with a short blue start */
-.item {
-  position: relative;
-  min-width: 0;
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-5);
-}
-
-.item::before {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: var(--space-6);
-  height: 2px;
-  background: var(--color-brand);
-  content: "";
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Comparisons: two open columns divided by one thin vertical line
-   (stacked on mobile, with the line between them) */
-.item-grid--split {
-  gap: 0;
-}
-
-.item-grid--split .item {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.item-grid--split .item::before {
-  display: none;
-}
-
-.item-grid--split .item + .item {
-  margin-top: var(--space-6);
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-6);
-}
-
-@media (min-width: 640px) {
-  .item-grid--split .item {
-    padding-right: var(--space-6);
-  }
-
-  .item-grid--split .item + .item {
-    margin-top: 0;
-    border-top: 0;
-    border-left: 1px solid var(--color-border);
-    padding-top: 0;
-    padding-right: 0;
-    padding-left: var(--space-6);
-  }
-}
-
-/* h3 and item titles share one size so headings stay consistent */
-.item-title {
-  color: var(--color-text);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-snug);
-}
-
-.item-body {
-  flex: 1;
-  margin-top: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-/* Visible TODO / extra detail under a description */
-.item-note {
-  margin-top: var(--space-3);
-  border-top: 1px dashed var(--color-brand);
-  padding-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-/* Linked items: the title link stretches over the whole item. Hover turns
-   the title blue and nudges the arrow; keyboard focus rings the item. */
-.item-link {
-  color: inherit;
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease);
-}
-
-.item-link::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-
-.item-link:focus-visible {
-  outline: none;
-}
-
-.item--link:focus-within {
-  border-radius: var(--radius-sm);
-  outline: 3px solid var(--color-focus);
-  outline-offset: var(--space-2);
-}
-
-.item--link:hover .item-link {
-  color: var(--color-brand-text);
-}
-
-.item-more {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  color: var(--color-brand-text);
-  font-weight: var(--weight-semibold);
-}
-
-.item-more svg {
-  transition: transform var(--duration-fast) var(--ease);
-}
-
-.item--link:hover .item-more {
-  color: var(--color-brand-hover);
-}
-
-.item--link:hover .item-more svg {
-  transform: translateX(2px);
-}
-
-/* =========================================================================
- * Navbar — a minimal white bar, full width, sticky at the very top
- * Logo left; links on the right in a lighter weight with generous spacing;
- * a small solid blue Download App button at the far right. Thin bottom
- * border, no heavy shadow. The mobile menu opens as a full-width white panel
- * directly under the bar, so the bar itself never changes height.
- * ========================================================================= */
+/* ---------- Header ---------- */
 
 .site-header {
-  --color-focus: var(--blue);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  border-bottom: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--line);
   background: var(--white);
-  transition: box-shadow var(--duration-medium) var(--ease);
 }
 
-/* A whisper of shadow once the page has scrolled (data-scrolled: Navbar.tsx) */
-.site-header[data-scrolled] {
-  box-shadow: 0 1px 8px rgb(0 55 151 / 0.06);
+@media (min-width: 768px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
 }
 
-.navbar {
-  display: flex;
-  min-height: var(--header-height);
+/* Phones: logo and button on the first row, links on the second.
+   Wider screens: logo, links, button in one row. */
+.header-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "brand cta"
+    "nav nav";
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: 0.25rem 1.5rem;
+  min-height: 72px;
+  padding-block: 0.75rem;
 }
 
-.navbar-brand {
+.header-inner .brand {
+  grid-area: brand;
+}
+
+.header-nav {
+  grid-area: nav;
+}
+
+.header-cta {
+  grid-area: cta;
+}
+
+@media (min-width: 768px) {
+  .header-inner {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "brand nav cta";
+    gap: 2rem;
+  }
+}
+
+.brand {
   display: inline-flex;
-  min-height: var(--tap-target);
   align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-full);
-  padding-right: var(--space-2);
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
+  gap: 0.625rem;
+  color: var(--navy);
+  font-size: 1.25rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
-/* 40×40 logo: the real image once logo.src is set, otherwise an empty slot */
-.navbar-logo,
-.navbar-logo-slot {
-  width: 2.5rem;
-  height: 2.5rem;
-  flex-shrink: 0;
+.brand-logo {
+  width: 34px;
+  height: 36px;
 }
 
-.navbar-logo {
-  border-radius: var(--radius-sm);
-  object-fit: contain;
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
 }
 
-.navbar-logo-slot {
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-/* Round menu button (mobile) */
-.navbar-menu-toggle {
+.nav-link {
   display: inline-flex;
-  width: var(--tap-target);
-  height: var(--tap-target);
-  flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--white);
+  min-height: 44px;
+  color: var(--navy);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.nav-link:hover {
   color: var(--blue);
-  font-size: var(--text-lg);
-  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
-.navbar-menu-toggle:hover {
-  background: var(--soft-blue);
-}
+/* ---------- Hero ---------- */
 
-/* Mobile first: the menu is a full-width white panel directly under the bar
-   (positioned against the sticky header), with blue text, the soft
-   current-page pill and a full-width solid blue Download button */
-.navbar-menu {
-  --color-focus: var(--blue);
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  display: none;
-  max-height: calc(100dvh - var(--header-height));
-  overflow-y: auto;
-  flex-direction: column;
-  gap: var(--space-3);
-  border-bottom: 1px solid var(--color-nav-border);
-  padding: var(--space-3) var(--gutter) var(--space-5);
-  background: var(--white);
-  box-shadow: var(--shadow-lg);
-}
-
-.navbar-menu--open {
-  display: flex;
-}
-
-.navbar-links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.navbar-link {
-  display: flex;
-  min-height: var(--tap-target);
-  align-items: center;
-  border-radius: var(--radius-full);
-  padding-inline: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-
-/* Hover: a lighter version of the current-page pill */
-.navbar-link:hover {
-  background: var(--color-nav-hover);
-  color: var(--color-brand-text);
-}
-
-/* Current page: soft blue pill with blue text. aria-current marks it for
-   screen readers; the pill shape marks it visually, not color alone. */
-.navbar-link[aria-current="page"] {
-  background: var(--color-nav-active);
-  color: var(--color-brand-text);
-}
-
-/* Download App: solid blue pill; full width at the bottom of the mobile menu */
-.navbar-download {
-  width: 100%;
-}
-
-/* On /download, a light ring marks the button as the current page */
-.navbar-download[aria-current="page"] {
-  box-shadow: 0 0 0 3px var(--color-border);
-}
-
-/* Desktop: logo left, links truly centered, Download App right.
-   1fr auto 1fr keeps the middle column centered in the pill no matter how
-   wide the logo or the button is. The menu wrapper uses display: contents so
-   its list and button become the 2nd and 3rd grid columns. */
-@media (min-width: 960px) {
-  .navbar {
-    gap: var(--space-7);
-  }
-
-  .navbar-menu-toggle {
-    display: none;
-  }
-
-  /* The list and the button become items of the bar, pushed to the right */
-  .navbar-menu {
-    display: contents;
-  }
-
-  .navbar-links {
-    flex-direction: row;
-    gap: var(--space-6);
-    margin-left: auto;
-  }
-
-  .navbar-link {
-    position: relative;
-    min-height: 2.5rem;
-    padding-inline: 0;
-    color: var(--ink);
-    font-size: var(--text-base);
-    font-weight: var(--weight-regular);
-  }
-
-  .navbar-link:hover {
-    background: none;
-    color: var(--blue);
-  }
-
-  /* Current page: blue text with a short blue bar under it (not color alone) */
-  .navbar-link[aria-current="page"] {
-    background: none;
-    color: var(--blue);
-    font-weight: var(--weight-semibold);
-  }
-
-  .navbar-link[aria-current="page"]::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    background: var(--blue);
-    content: "";
-  }
-
-  /* Download App: a small solid blue button */
-  .navbar-download {
-    width: auto;
-    border-radius: var(--radius-sm);
-  }
-}
-
-/* =========================================================================
- * Screenshots: phone frame + labeled placeholder (until real images exist)
- * ========================================================================= */
-
-.phone {
+.hero {
   position: relative;
-  width: var(--device-width);
-  max-width: 100%;
-  border: var(--device-bezel) solid var(--device-frame);
-  border-radius: var(--device-radius);
-  background: var(--device-frame);
-  box-shadow: var(--shadow-lg);
+  padding-top: clamp(3.5rem, 8vw, 6rem);
+  /* A faint dot grid, like the headers in the app. */
+  background:
+    radial-gradient(rgb(255 255 255 / 0.1) 1.5px, transparent 1.5px) 0 0 / 22px 22px,
+    linear-gradient(135deg, var(--blue-light) 0%, var(--blue) 100%);
+  color: var(--white);
 }
 
-/* Generic Android phone: round punch-hole camera at the top center */
-.phone::before {
-  position: absolute;
-  top: var(--space-3);
-  left: 50%;
-  z-index: 2;
-  width: var(--device-hole);
-  height: var(--device-hole);
-  border-radius: var(--radius-full);
-  background: var(--device-frame);
-  content: "";
-  transform: translateX(-50%);
+.hero :focus-visible {
+  outline-color: var(--white);
 }
 
-/* Side buttons on the right edge: power, and volume below it (box-shadow copy) */
-.phone::after {
-  position: absolute;
-  top: 18%;
-  right: calc(-1 * var(--device-bezel) - 3px);
-  width: 3px;
-  height: 9%;
-  border-radius: 0 3px 3px 0;
-  background: var(--device-frame);
-  box-shadow: 0 var(--device-button-gap) 0 var(--device-frame);
-  content: "";
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.phone-screen {
-  overflow: hidden;
-  aspect-ratio: 9 / 19.5;
-  border-radius: calc(var(--device-radius) - var(--device-bezel));
-  background: var(--white);
+.hero h1 {
+  max-width: 16ch;
 }
 
-
-/* A screenshot without the phone frame (Features rows, Download page) */
-.screenshot {
-  width: 100%;
-  max-width: 15rem;
-  aspect-ratio: 9 / 19.5;
-  margin-inline: auto;
+.hero-lead {
+  max-width: 38rem;
+  margin-block: 1.5rem 2.25rem;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
 }
 
-.screenshot-image {
-  display: block;
+/* The image has wide empty edges; the frame crops them so the phones show
+   large. The image file itself is unchanged. */
+.hero-visual {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 680px);
+  aspect-ratio: 1469 / 1350;
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
+  margin-bottom: calc(-1 * var(--hero-overlap));
+}
+
+.hero-image {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-md);
   object-fit: cover;
 }
 
-.phone .screenshot-image {
-  border-radius: 0;
+/* ---------- Sections ---------- */
+
+.section {
+  padding-block: var(--section-space);
 }
 
-/* Branded placeholder on white; the figure caption identifies pending images. */
-.screenshot-placeholder {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-3);
-  border: 1px solid var(--blue-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
+.section-white {
   background: var(--white);
-  text-align: center;
+  border-block: 1px solid var(--line);
 }
 
-.phone .screenshot-placeholder {
-  border-radius: calc(var(--device-radius) - var(--device-bezel));
+.section-features {
+  padding-top: calc(var(--hero-overlap) + var(--section-space));
 }
 
-.screenshot-label {
-  color: var(--ink);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
+.section-heading {
+  max-width: 42rem;
+  margin-bottom: var(--heading-gap);
 }
 
-.screenshot-preview-label {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-.screen-preview {
-  --screen-outline: var(--color-border);
-  width: min(100%, 15rem);
+.section-heading--center {
   margin-inline: auto;
-}
-
-.screen-preview--phone {
-  width: min(100%, var(--device-width));
-}
-
-.screen-preview-stage {
-  position: relative;
-}
-
-.screen-preview-stage::before,
-.screen-preview-stage::after {
-  position: absolute;
-  width: var(--space-5);
-  height: var(--space-5);
-  border: 2px solid var(--screen-outline);
-  content: "";
-  pointer-events: none;
-}
-
-.screen-preview-stage::before {
-  top: -8px;
-  left: -8px;
-  border-right: 0;
-  border-bottom: 0;
-  border-top-left-radius: var(--radius-sm);
-}
-
-.screen-preview-stage::after {
-  right: -8px;
-  bottom: -8px;
-  border-left: 0;
-  border-top: 0;
-  border-bottom-right-radius: var(--radius-sm);
-}
-
-.screen-caption {
-  margin-top: var(--space-5);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-snug);
   text-align: center;
 }
 
-.screen-caption-status {
-  display: block;
-  margin-top: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  font-weight: var(--weight-regular);
-}
-
-.step-list--flow .screen-preview { --device-width: 11rem; }
-
-/* =========================================================================
- * Page header — top of every inner page, holds the page's only <h1>
- * ========================================================================= */
-
-.page-header {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-block: clamp(var(--space-7), 6vw, var(--space-9));
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-
-
-
-
-.page-header-content {
-  max-width: var(--measure);
-}
-
-.page-title {
-  margin-top: var(--space-3);
-  color: var(--color-text);
-  font-size: var(--text-h1);
-  font-weight: var(--weight-extrabold);
-  line-height: var(--leading-tight);
-  letter-spacing: -0.02em;
-}
-
-.page-intro {
-  max-width: var(--measure);
-  margin-top: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
-}
-
-.page-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3) var(--space-4);
-  margin-top: var(--space-6);
-}
-
-
-
-/* =========================================================================
- * Text: prose, links, tips
- * ========================================================================= */
-
-.prose {
-  max-width: var(--measure);
-}
-
-.prose p + p,
-.item-body p + p {
-  margin-top: var(--space-4);
-}
-
-.text-link {
-  display: inline-flex;
-  min-height: var(--tap-target);
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-brand-text);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-}
-
-.text-link:hover {
-  color: var(--color-brand-hover);
-}
-
-.text-link-arrow {
-  transition: transform var(--duration-fast) var(--ease);
-}
-
-.text-link:hover .text-link-arrow {
-  transform: translateX(2px);
-}
-
-/* Links inside paragraphs of body text keep an underline, so they are never
-   shown by color alone. */
-p a:not(.button) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* =========================================================================
- * Step lists — open steps with large blue numbers. On wide screens the steps
- * sit in one row and a thin line joins each number to the next; on mobile
- * they stack.
- * ========================================================================= */
-
-.step-list {
-  display: grid;
-  gap: var(--space-6);
-}
-
-.step {
-  position: relative;
-  min-width: 0;
-}
-
-.step-top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.step-description {
-  margin-top: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-/* "row": How it works, install guide. Stacked steps sit under a thin line. */
-.step-list--row .step {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-5);
-}
-
-@media (min-width: 1024px) {
-  .step-list--row {
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-  }
-
-  .step-list--row .step {
-    border-top: 0;
-    padding-top: 0;
-  }
-
-  /* The connecting line runs from each number across the gap to the next */
-  .step-list--row .step:not(:last-child) .step-top::after {
-    flex: 1;
-    height: 1px;
-    margin-right: calc(-1 * var(--space-6));
-    background: var(--color-border);
-    content: "";
-  }
-}
-
-/* "flow": home page, each step under a framed phone screenshot */
-.step-list--flow {
-  text-align: center;
-}
-
-.step-list--flow .step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.step-list--flow .step-top {
-  position: relative;
-  align-self: stretch;
-  justify-self: stretch;
-  justify-content: center;
-  margin-bottom: 0;
-}
-
-.step-list--flow .step-content {
-  max-width: 28ch;
-}
-
-.step-list--flow .phone {
-  --device-width: 11rem;
-  --device-bezel: 9px;
-  --device-radius: 30px;
-  --device-hole: 8px;
-  --device-button-gap: 2.5rem;
-  margin-bottom: var(--space-2);
-}
-
-@media (min-width: 768px) {
-  .step-list--flow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: var(--space-4);
-  }
-
-  /* Screenshot, number and text share rows across the steps (subgrid), so
-     the numbers line up even when one caption is longer */
-  .step-list--flow .step {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-    align-items: start;
-    justify-items: center;
-  }
-
-  /* Line from this centered number to the next one */
-  .step-list--flow .step:not(:last-child) .step-top::after {
-    position: absolute;
-    top: 50%;
-    left: calc(50% + var(--space-7));
-    width: calc(100% + var(--space-6) - 2 * var(--space-7));
-    height: 1px;
-    background: var(--color-border);
-    content: "";
-  }
-}
-
-/* =========================================================================
- * FAQ — categories of native <details>/<summary>, as a clean list of
- * questions separated by thin lines (no box)
- * ========================================================================= */
-
-/* =========================================================================
- * Info list — a spec sheet: label on the left, value on the right, thin
- * lines between rows (<dl>)
- * ========================================================================= */
-
-.info-list {
-  max-width: var(--width-narrow);
-  border-top: 1px solid var(--color-border);
-}
-
-.info-row {
-  display: grid;
-  gap: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-  padding-block: var(--space-4);
-}
-
-@media (min-width: 480px) {
-  .info-row {
-    grid-template-columns: 11rem 1fr;
-    gap: var(--space-4);
-  }
-}
-
-.info-label {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-}
-
-.info-value {
-  color: var(--color-text-muted);
-}
-
-/* =========================================================================
- * CTA — "Ready to try TactileLens?": a quiet gray closing band with a
- * prominent blue download action. Shared by every page using CtaBanner.
- * ========================================================================= */
-
-.cta-band {
-  --color-text: var(--ink);
-  --color-text-muted: var(--ink-muted);
-  --color-brand: var(--blue);
-  --color-brand-text: var(--blue);
-  --color-focus: var(--blue);
-  padding-block: var(--section-pad-y);
-  background: var(--mist);
-  color: var(--color-text);
-}
-
-.cta-band-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-6);
-}
-
-@media (min-width: 768px) {
-  .cta-band-inner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
-.cta-band-text {
-  max-width: var(--measure);
-}
-
-.cta-band-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-/* Optional brand mark treatment retained for future CTA variants. */
-.cta-band-logo {
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 1px var(--blue-border);
-}
-
-.cta-band-title {
-  color: var(--color-brand-text);
-  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
-  font-weight: var(--weight-extrabold);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-}
-
-.cta-band-description {
-  margin-top: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-/* =========================================================================
- * Footer
- * ========================================================================= */
-
-/* White footer (the CTA band sits right above it) with a clear brand
-   block, navigation and project credit. */
-.site-footer {
-  padding-block: clamp(var(--space-7), 6vw, var(--space-8)) var(--space-5);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-}
-
-/* Line above the footer only when the page ends on a white band */
-.site-main:has(> .page-transition > [data-tone="white"]:last-child) + .site-footer {
-  border-top: 1px solid var(--color-divider);
-}
-
-/* Brand + contact on the left, three link columns on the right */
-.footer-grid {
-  display: grid;
-  gap: var(--space-7);
-}
-
-@media (min-width: 960px) {
-  .footer-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
-    gap: var(--space-9);
-  }
-}
-
-.footer-columns {
-  display: grid;
-  gap: var(--space-6);
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-6);
-}
-
-@media (min-width: 480px) {
-  .footer-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 768px) {
-  .footer-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 960px) {
-  .footer-columns {
-    border-top: 0;
-    border-left: 1px solid var(--color-border);
-    padding-top: 0;
-    padding-left: var(--space-7);
-  }
-}
-
-.footer-about p + p {
-  margin-top: var(--space-2);
-}
-
-.footer-logo {
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-}
-
-.footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  color: var(--color-brand-text);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-regular);
-  letter-spacing: -0.03em;
-  text-decoration: none;
-}
-
-.footer-tagline {
-  max-width: 34ch;
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-}
-
-.footer-audience {
-  max-width: 36ch;
-  margin-top: var(--space-3);
-}
-
-/* No bold anywhere in the footer: headings are small uppercase dark navy,
-   links are the lighter muted color. */
-.footer-heading {
-  margin-bottom: var(--space-3);
-  color: var(--color-text);
-  font-weight: var(--weight-regular);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.footer-columns .footer-heading::after {
-  display: block;
-  width: var(--space-5);
-  height: 2px;
-  margin-top: var(--space-3);
-  background: var(--color-border);
-  content: "";
-}
-
-.footer-links li + li {
-  margin-top: var(--space-1);
-}
-
-.footer-link {
-  display: inline-flex;
-  min-height: var(--tap-target);
-  align-items: center;
-  gap: var(--space-2);
-  padding-block: var(--space-2);
-  color: var(--color-text-muted);
-  font-weight: var(--weight-regular);
-  text-underline-offset: 3px;
-  text-decoration: none;
-}
-
-.footer-link svg {
-  flex-shrink: 0;
-  opacity: 0.5;
-  transition: opacity var(--duration-fast) var(--ease);
-}
-
-.footer-link:is(:hover, :focus-visible) svg {
-  opacity: 1;
-}
-
-.footer-link:hover {
-  color: var(--color-brand-text);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-.footer-about .footer-contact {
-  margin-top: var(--space-5);
-}
-
-.footer-contact .footer-heading {
-  display: block;
-  margin-bottom: var(--space-1);
-}
-
-/* Separate publication details from the primary footer navigation. */
-.footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-  margin-top: var(--space-7);
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-5);
-}
-
-.footer-credit {
-  max-width: 44ch;
-}
-
-/* =========================================================================
- * Typographic details: labels, numbers, lists, tables, fact numbers
- * ========================================================================= */
-
-/* Small uppercase label (e.g. table headings, roles) */
-.label {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+.eyebrow {
+  margin-bottom: 0.875rem;
+  color: var(--blue);
+  font-size: 0.9375rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-/* Large blue "01" number above an item or step */
-.item-number {
-  color: var(--color-brand-text);
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: var(--weight-extrabold);
-  letter-spacing: -0.02em;
-  line-height: 1;
+.section-intro {
+  margin-top: 1rem;
 }
 
-/* Numbered rows with large numbers and thin lines (objectives, timeline) */
-.numbered-list {
-  max-width: var(--width-narrow);
-  border-top: 1px solid var(--color-border);
-}
+/* ---------- Features ---------- */
 
-.numbered-item {
+.feature-panel {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  padding-block: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
 }
 
-.numbered-meta {
-  margin-bottom: var(--space-1);
+.feature {
+  padding: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
-.numbered-text {
-  color: var(--color-text);
+.feature + .feature {
+  border-top: 1px solid var(--line);
 }
 
-/* =========================================================================
- * Detail components: key terms, chips, and check lists
- * ========================================================================= */
-
-/* Key terms marked **like this** in site.ts */
-.term {
-  color: var(--color-brand-text);
-  font-weight: var(--weight-semibold);
-}
-
-.chip {
+.feature-icon {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  border: 1px solid var(--color-brand);
-  border-radius: var(--radius-full);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-brand-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: 1.3;
-  white-space: nowrap;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius-small);
+  background: var(--blue);
+  color: var(--white);
 }
 
-.chip-row {
+.feature h3 {
+  margin-bottom: 0.625rem;
+}
+
+@media (min-width: 860px) {
+  .feature-panel {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .feature + .feature {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* ---------- How it works ---------- */
+
+.steps {
+  display: grid;
+  gap: 3.5rem;
+}
+
+.step-media {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+/* The whole phone is shown, centred in its tile. */
+.step-image {
+  width: min(55%, 200px);
+}
+
+.step-marker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1.75rem 1rem;
+}
+
+/* A thin line runs from each number towards the next step. */
+.step-marker::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.step:last-child .step-marker::after {
+  display: none;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 36px;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-small);
+  background: var(--blue);
+  color: var(--white);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.step h3 {
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* ---------- App preview ---------- */
+
+.preview-figure {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Crops the empty space above and below the phones. */
+.preview-frame {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  aspect-ratio: 2400 / 1100;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-figure figcaption {
+  max-width: 34rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+/* ---------- About ---------- */
+
+.about {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.about .section-heading {
+  margin-bottom: 1.5rem;
+}
+
+.about-text {
+  max-width: 40rem;
+}
+
+.about-text p + p {
+  margin-top: 1rem;
+}
+
+.about-note {
+  margin-top: 1.75rem !important;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+/* A large Braille cell: the letter "t" (dots 2, 3, 4 and 5). */
+.braille-cell {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(1rem, 3vw, 1.75rem);
+  justify-self: start;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.dot {
+  width: clamp(28px, 5vw, 44px);
+  aspect-ratio: 1;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+}
+
+.dot--raised {
+  background: var(--blue);
+}
+
+@media (min-width: 860px) {
+  .about {
+    grid-template-columns: auto 1fr;
+    gap: 5rem;
+  }
+
+  .braille-cell {
+    justify-self: center;
+  }
+}
+
+/* Simple text block (404 page). */
+.narrow {
+  max-width: calc(46rem + 2 * var(--gutter));
+}
+
+.narrow p {
+  margin-block: 1rem 2rem;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  padding-block: 2.5rem;
+  background: var(--bg);
+}
+
+.footer-inner {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-5);
-}
-
-/* Number and/or label row above an item heading */
-.item-top {
-  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  gap: 1rem 2rem;
 }
 
-.check-list {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+.copyright {
+  font-size: 1rem;
 }
 
-.check-list li {
-  position: relative;
-  padding-left: var(--space-5);
-  color: var(--color-text);
-}
+/* ---------- Motion: a gentle float, off for reduced motion ---------- */
 
-/* Small blue square bullet (drawn in CSS, not an icon) */
-.check-list li::before {
-  position: absolute;
-  top: 0.6em;
-  left: var(--space-1);
-  width: 0.4rem;
-  height: 0.4rem;
-  background: var(--color-brand);
-  content: "";
-}
-
-.section-note {
-  max-width: var(--measure);
-  margin-top: var(--space-5);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-/* Section header with a small visual beside it */
-.section-header-row {
-  display: grid;
-  gap: var(--space-6);
-  margin-bottom: var(--section-header-gap);
-}
-
-.section-header-row .section-header {
-  margin-bottom: 0;
-}
-
-@media (min-width: 960px) {
-  .section-header-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-}
-
-.section-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.section-eyebrow::before {
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
-  background: currentColor;
-  content: "";
-}
-
-@media print {
-  * {
-    box-shadow: none !important;
-  }
-}
-
-/* =========================================================================
- * Page transition (see app/template.tsx). Plays once each time a page opens.
- * Only page content animates; the navbar and footer stay still. "backwards"
- * fill means no transform is left behind after it ends, so sticky/fixed
- * positioning and scroll targets behave normally.
- * ========================================================================= */
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(var(--page-distance));
+@media (prefers-reduced-motion: no-preference) {
+  .float {
+    animation: float 6s ease-in-out infinite;
   }
 
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.page-transition {
-  animation: page-enter var(--duration-page) var(--ease-out-soft) backwards;
-}
-
-/* =========================================================================
- * Fade-in on scroll (see RevealOnScroll.tsx). Nothing is hidden unless the
- * script adds .reveal-pending, which it never does under reduced motion.
- * ========================================================================= */
-
-[data-reveal],
-[data-reveal-group] > * {
-  transition:
-    opacity var(--duration-reveal) var(--ease-out-soft),
-    transform var(--duration-reveal) var(--ease-out-soft);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-.reveal-pending {
-  opacity: 0;
-  transform: translateY(var(--reveal-distance));
-}
-
-.reveal-instant {
-  transition: none;
-}
-
-@media print {
-  .reveal-pending {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* =========================================================================
- * Reduced motion
- * ========================================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    transition-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
-  .reveal-pending {
-    opacity: 1;
-    transform: none;
-  }
-
-  .page-transition {
-    animation: none;
-  }
-
-  .item--link:hover,
-  .item--link:hover .item-more svg,
-  .text-link:hover .text-link-arrow,
-  .button:hover,
-  .button:active {
-    transform: none;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
   }
 }

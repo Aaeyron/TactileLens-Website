@@ -2,53 +2,59 @@
 
 ## Direction
 
-A friendly, text-first website using white and grey sections. Blue is reserved
-for links, active states, and useful actions. Each band explains one main topic.
-Remove decorative icons, repeated badges, nested background panels, and duplicate
-calls to action. Keep the real logo and accurate product information.
+One simple page that anyone can understand quickly, including teachers and
+people with low vision. Short sentences, plenty of white space, large text,
+no clutter.
 
-## Typography and colors
+## Colours (only these three)
 
-- DM Sans throughout: regular body text, medium controls, and semibold headings.
-- 16px base text, comfortable line spacing, restrained heading sizes and tracking.
-- White `#ffffff`, grey `#f3f4f6`, blue `#003797`, text `#0f1f36`, secondary text
-  `#4a5a72`, decorative dividers `#e2e5eb`.
-- Content width: 1100px maximum, with responsive gutters.
+1. Brand blue `#003797`: buttons, links, icons and the hero. The hero may fade
+   from `#165CC4` into it.
+2. Dark navy `#10213D`: all body text and headings.
+3. Light background `#F4F7FC`, with white `#FFFFFF` for cards.
 
-## Section rhythm
+No other accent colours. White text only on the blue hero and blue buttons.
 
-- Every page starts on white. Top-level sections then alternate grey, white, grey.
-- `src/app/redesign.css` controls the alternation using top-level content elements;
-  nested text, lists, and diagrams do not create additional background bands.
-- The first screen contains one introduction and fits the available viewport.
-- Desktop content bands have a viewport-aware minimum height capped at 42rem.
-  Mobile bands grow naturally with their content; do not clip text or force fixed heights.
-- Features each get their own section. FAQ categories also get separate sections.
-- About breaks braille basics into one concept per section. Keep project anchors
-  available, use concise supporting text, and clearly mark information still pending.
-- Use open text columns and fine dividers rather than cards inside cards.
+## Type and layout
 
-## Actions and navigation
+- Poppins: headings 600, body 400. Body text 18px, line height 1.6.
+- Content width about 1100px, centred, with generous spacing between sections.
+- Only slightly rounded corners: 8px on cards, panels and buttons, 6px on
+  small tiles. Nothing fully round. Soft, light shadows only.
+- Each section starts with a centred small blue label, the heading, and one
+  short sentence. Content sits in light panels with thin borders.
+- Hero: centred text, then the three phones, large, reaching into the next
+  section. A faint white dot grid echoes the app's headers.
+- Features: one white panel split into three by thin lines.
+- How it works: three columns. Each phone rises from a light tile, then a
+  numbered step with a thin line leading to the next.
+- About sits next to a large Braille cell showing the letter "t".
+- Wide images are cropped with CSS (`object-fit: cover`) to hide their empty
+  edges; the image files are never changed.
+- The footer has no links: only the logo and "© 2026 TactileLens".
+- Mobile first: the phones stack under the text on small screens.
 
-- Action buttons display useful icons, with hidden text for accessible names and
-  a hover title. Important content actions also have a nearby text cue.
-- Keep text labels for primary navigation, inline links, and native FAQ questions.
-- Remove decorative footer arrows, unnecessary capability icons, repeated badges,
-  and duplicate homepage links. There is no Back to top button in the footer.
-- Keep 48px icon actions, visible focus rings, native keyboard/touch scrolling,
-  reduced-motion support, and the sticky-header offset for anchors.
+## Sections (keep it to these)
 
-## Content accuracy
+1. Navbar: logo and "TactileLens", links to Features, How it works and About,
+   and one blue "Get the app" button.
+2. Hero on the blue gradient, with the three-phone image.
+3. Features: one white panel split into three (icon, title, one line).
+4. How it works: three numbered steps in columns, each with a straight (not
+   tilted) phone screenshot (the `*_framed.png` files).
+5. App preview: the slanted stack image, full width, with a short caption.
+6. About: two or three sentences about the capstone project.
+7. Footer: logo and "© 2026 TactileLens" (no links).
 
-Use short, welcoming sentences. Never invent people, pricing, testimonials,
-performance statistics, release dates, or privacy details. Offline recognition
-is confirmed for printed text only. Show pending information in plain language.
-Show actual screenshots once available; omit oversized placeholder previews from
-feature sections. The Nemeth example needs verification by a braille reader before launch.
+## Images
 
-## Review and Git workflow
+Images in `public/images/` are real app screenshots, already in phone frames.
+Use them exactly as given: don't redraw them, put them in another mockup or
+create fake app screens. Every image needs alt text. The site icons are
+`src/app/favicon.ico` and `src/app/apple-icon.png`.
 
-Check all six routes at 320, 375, 768, and 1280px, plus a short desktop viewport.
-Verify alternating backgrounds, text wrapping, focus, icon names, the mobile
-menu, native FAQ disclosures, and anchor landings. Run lint, production build,
-and contrast checks. Commit and push each meaningful step only after checks pass.
+## Accessibility
+
+WCAG AA contrast (`npm run check:contrast`), visible focus outlines, one H1,
+proper heading order and a "Skip to content" link. The only motion is a gentle
+float on the phone images, and it turns off for `prefers-reduced-motion`.

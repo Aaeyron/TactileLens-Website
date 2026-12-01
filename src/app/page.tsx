@@ -1,9 +1,143 @@
-import type { Metadata } from "next";
-import { site } from "@/content/site";
-import Home from "@/components/home/Home";
+import Image from "next/image";
+import { Camera, ShieldCheck, WifiOff } from "lucide-react";
+import { about, appRelease, features, getAppHref, hero, preview, steps } from "@/content/site";
 
-export const metadata: Metadata = site.url ? { alternates: { canonical: "/" } } : {};
+const featureIcons = { scan: Camera, check: ShieldCheck, offline: WifiOff };
+
+type SectionHeadingProps = { id: string; eyebrow: string; title: string; intro?: string; align?: "center" | "start" };
+
+function SectionHeading({ id, eyebrow, title, intro, align = "center" }: SectionHeadingProps) {
+  return (
+    <div className={`section-heading section-heading--${align}`}>
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 id={id}>{title}</h2>
+      {intro && <p className="section-intro">{intro}</p>}
+    </div>
+  );
+}
+
+/** Braille letter "t" (dots 2, 3, 4 and 5), drawn as a decorative cell. */
+// Grid order, row by row: dot 1, dot 4, dot 2, dot 5, dot 3, dot 6.
+const brailleT = [false, true, true, true, true, false];
 
 export default function HomePage() {
-  return <Home />;
+  return (
+    <>
+      {/* Hero: centred text, then the phones overlapping into the next section */}
+      <section className="hero" id="top" aria-labelledby="hero-title">
+        <div className="container hero-inner">
+          <h1 id="hero-title">{hero.title}</h1>
+          <p className="hero-lead">{hero.text}</p>
+          <a href={getAppHref} className="button button-white">
+            {hero.cta}
+          </a>
+          <div className="hero-visual">
+            <Image
+              src={hero.image.src}
+              width={hero.image.width}
+              height={hero.image.height}
+              alt={hero.image.alt}
+              className="hero-image float"
+              sizes="(min-width: 900px) 1400px, 160vw"
+              preload
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Features: one white panel, split into three by thin lines */}
+      <section className="section section-features" id="features" aria-labelledby="features-title">
+        <div className="container">
+          <SectionHeading id="features-title" eyebrow={features.eyebrow} title={features.title} intro={features.intro} />
+          <ul className="feature-panel" role="list">
+            {features.items.map((item) => {
+              const Icon = featureIcons[item.icon];
+              return (
+                <li key={item.title} className="feature">
+                  <span className="feature-icon" aria-hidden="true">
+                    <Icon size={24} strokeWidth={2} />
+                  </span>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* How it works: three columns, each with its phone and a numbered step */}
+      <section className="section section-white" id="how-it-works" aria-labelledby="steps-title">
+        <div className="container">
+          <SectionHeading id="steps-title" eyebrow={steps.eyebrow} title={steps.title} intro={steps.intro} />
+          <ol className="steps" role="list">
+            {steps.items.map((step, index) => (
+              <li key={step.title} className="step">
+                <div className="step-media">
+                  <Image
+                    src={step.image.src}
+                    width={step.image.width}
+                    height={step.image.height}
+                    alt={step.image.alt}
+                    className="step-image"
+                    sizes="(min-width: 900px) 220px, 55vw"
+                  />
+                </div>
+                <div className="step-marker" aria-hidden="true">
+                  <span className="step-number">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <h3>
+                  <span className="visually-hidden">Step {index + 1}: </span>
+                  {step.title}
+                </h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* App preview: wide image on the light background */}
+      <section className="section" aria-labelledby="preview-title">
+        <div className="container">
+          <SectionHeading id="preview-title" eyebrow={preview.eyebrow} title={preview.title} intro={preview.intro} />
+        </div>
+        <figure className="preview-figure">
+          <div className="preview-frame">
+            <Image
+              src={preview.image.src}
+              width={preview.image.width}
+              height={preview.image.height}
+              alt={preview.image.alt}
+              className="preview-image"
+              sizes="(min-width: 1280px) 1280px, 100vw"
+            />
+          </div>
+          <figcaption className="container">{preview.caption}</figcaption>
+        </figure>
+      </section>
+
+      {/* About, next to a Braille cell */}
+      <section className="section section-white" id="about" aria-labelledby="about-title">
+        <div className="container about">
+          <div className="braille-cell" aria-hidden="true">
+            {brailleT.map((raised, i) => (
+              <span key={i} className={raised ? "dot dot--raised" : "dot"} />
+            ))}
+          </div>
+          <div className="about-text">
+            <SectionHeading id="about-title" eyebrow={about.eyebrow} title={about.title} align="start" />
+            {about.paragraphs.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            {!appRelease.apkUrl && (
+              <p id="get-the-app" className="about-note">
+                {about.comingSoon}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
