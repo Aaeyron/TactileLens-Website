@@ -2,7 +2,7 @@
 
 > **A student capstone project.** TactileLens is an Android app that turns printed math and text into Braille. This repository is the app's official one-page website.
 
-![TactileLens app screens](public/images/hero-three-phones.png)
+![TactileLens app screens](public/images/screens/hero-three-phones.png)
 
 ## About TactileLens
 
@@ -75,13 +75,14 @@ Then open <http://localhost:3000> in your browser.
 | `npm start`              | Runs the production build                           |
 | `npm run lint`           | Checks the code for mistakes                        |
 | `npm run check:contrast` | Checks that all colours are readable (WCAG AA)      |
+| `npm run screenshots`    | Saves page screenshots to `screenshots/` (needs `npm run dev` running and `npx playwright install chromium` once) |
 
 Before you commit, make sure `npm run lint`, `npm run build` and `npm run check:contrast` all pass.
 
 ## Editing the website
 
 - **Text and links:** everything you read on the page is in [`src/content/site.ts`](src/content/site.ts). Edit it there. You don't need to touch the page code.
-- **Images:** they are in `public/images/`. Use only real app screenshots, exactly as they are.
+- **Images:** the logo is in `public/images/brand/` and app screenshots are in `public/images/screens/`. Use only real app screenshots, exactly as they are.
 - **Styles:** all styles are in `src/styles/globals.css`.
 - **Design rules:** see [`docs/design-reference.md`](docs/design-reference.md).
 
@@ -89,24 +90,33 @@ Before you commit, make sure `npm run lint`, `npm run build` and `npm run check:
 
 ```text
 TactileLens-Website/
-├── src/
+├── src/                           Website code
 │   ├── app/
-│   │   ├── layout.tsx        Font, page title, header and footer
-│   │   ├── page.tsx          The one-page website
-│   │   ├── not-found.tsx     404 page
-│   │   ├── favicon.ico       Browser tab icon
-│   │   └── apple-icon.png    Phone home-screen icon
+│   │   ├── layout.tsx             Font, page title, header and footer
+│   │   ├── page.tsx               The one-page website (all sections)
+│   │   ├── not-found.tsx          404 page
+│   │   ├── favicon.ico            Browser tab icon
+│   │   └── apple-icon.png         Phone home-screen icon
 │   ├── components/
-│   │   ├── SiteHeader.tsx    Navbar
-│   │   └── SiteFooter.tsx    Footer
+│   │   ├── SiteHeader.tsx         Navbar
+│   │   └── SiteFooter.tsx         Footer
 │   ├── content/
-│   │   └── site.ts           All text, links and image details
+│   │   └── site.ts                All text, links and image details
 │   └── styles/
-│       └── globals.css       All styles
-├── public/images/            App screenshots and logo
-├── docs/design-reference.md  Design rules
-└── scripts/check-contrast.mjs  Colour contrast check
+│       └── globals.css            All styles
+├── public/images/                 Images used on the page
+│   ├── brand/                     TactileLens logo
+│   └── screens/                   Real app screenshots
+├── docs/
+│   └── design-reference.md        Design rules (colours, type, layout)
+├── scripts/
+│   ├── check-contrast.mjs         Colour contrast check
+│   └── screenshots.mjs            Takes page screenshots for review
+├── README.md                      You are here
+└── package.json                   Commands and dependencies
 ```
+
+Next.js config files (`next.config.ts`, `tsconfig.json`, `eslint.config.mjs`) stay at the root. `AGENTS.md` and `CLAUDE.md` are notes for AI coding assistants. Next.js adds them automatically.
 
 ## Design and accessibility
 
