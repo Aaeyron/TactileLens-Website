@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
-import { notFoundPage } from "@/content/site";
-import Button from "@/components/ui/Button";
-import PageHeader from "@/components/ui/PageHeader";
+import Link from "next/link";
 
-export const metadata: Metadata = pageMetadata(notFoundPage.meta);
+export const metadata: Metadata = { title: "Page not found | TactileLens" };
 
 export default function NotFound() {
-  const { header, links } = notFoundPage;
-
   return (
-    <PageHeader {...header}>
-      <Button href={links.home.href} variant="primary">
-        {links.home.label}
-      </Button>
-      <Button href={links.download.href} variant="secondary">
-        {links.download.label}
-      </Button>
-    </PageHeader>
+    <section className="section" aria-labelledby="not-found-title">
+      <div className="container narrow">
+        <h1 id="not-found-title">Page not found</h1>
+        <p>The page you are looking for doesn&apos;t exist or has moved.</p>
+        <Link href="/" className="button button-blue">
+          Go to the home page
+        </Link>
+      </div>
+    </section>
   );
 }
