@@ -154,7 +154,7 @@ export const download = {
   version: "1.0.0",
   size: "about 560 MB",
   minAndroid: "Android 8.0 or newer",
-  sha256: "",
+  sha256: "2b4517cac80177fee22a5b7888f797240d5882344871e30f7d021374a0ed53ba",
 
   buttonLabel: "Download APK",
   releasesLabel: "All versions and release notes",
