@@ -45,3 +45,7 @@ next-env.d.ts
 
 # design reference images (local only)
 /reference/
+
+# app builds: the APK lives on GitHub Releases, never in this repo
+*.apk
+*.aab

@@ -1,0 +1,3 @@
+# Never upload app builds to Vercel. The APK is served from GitHub Releases.
+*.apk
+*.aab
