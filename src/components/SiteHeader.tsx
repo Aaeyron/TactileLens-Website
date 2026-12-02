@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getAppHref, hero, logo, navLinks, site } from "@/content/site";
+import { hero, logo, navLinks, site } from "@/content/site";
 
 export default function SiteHeader() {
   return (
@@ -21,7 +21,7 @@ export default function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <a href={getAppHref} className="button button-blue header-cta">
+        <a href={hero.ctaHref} className="button button-blue header-cta">
           {hero.cta}
         </a>
       </div>

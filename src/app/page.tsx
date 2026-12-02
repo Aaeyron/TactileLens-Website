@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { Camera, ShieldCheck, WifiOff } from "lucide-react";
-import { about, appRelease, features, getAppHref, hero, preview, steps } from "@/content/site";
+import { Camera, Info, ShieldCheck, WifiOff } from "lucide-react";
+import { Checksum, DownloadAction } from "@/components/DownloadPanel";
+import { about, download, features, hero, preview, steps } from "@/content/site";
 
 const featureIcons = { scan: Camera, check: ShieldCheck, offline: WifiOff };
 
@@ -28,7 +29,7 @@ export default function HomePage() {
         <div className="container hero-inner">
           <h1 id="hero-title">{hero.title}</h1>
           <p className="hero-lead">{hero.text}</p>
-          <a href={getAppHref} className="button button-white">
+          <a href={hero.ctaHref} className="button button-white">
             {hero.cta}
           </a>
           <div className="hero-visual">
@@ -117,8 +118,47 @@ export default function HomePage() {
         </figure>
       </section>
 
+      {/* Download: the APK button on the left, install steps and notes on the right */}
+      <section className="section section-white" id="download" aria-labelledby="download-title">
+        <div className="container">
+          <SectionHeading id="download-title" eyebrow={download.eyebrow} title={download.title} intro={download.intro} />
+          <div className="download">
+            <div className="download-card">
+              <DownloadAction />
+            </div>
+            <div className="download-info">
+              <h3>{download.stepsTitle}</h3>
+              <ol className="install-steps" role="list">
+                {download.steps.map((text, index) => (
+                  <li key={text}>
+                    <span className="install-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <span>
+                      <span className="visually-hidden">Step {index + 1}: </span>
+                      {text}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              <h3>{download.notesTitle}</h3>
+              <ul className="download-notes" role="list">
+                {download.notes.map((text) => (
+                  <li key={text}>
+                    <Info size={20} aria-hidden="true" />
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ul>
+              {download.sha256 && <Checksum value={download.sha256} />}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* About, next to a Braille cell */}
-      <section className="section section-white" id="about" aria-labelledby="about-title">
+      <section className="section" id="about" aria-labelledby="about-title">
         <div className="container about">
           <div className="braille-cell" aria-hidden="true">
             {brailleT.map((raised, i) => (
@@ -130,11 +170,6 @@ export default function HomePage() {
             {about.paragraphs.map((text) => (
               <p key={text}>{text}</p>
             ))}
-            {!appRelease.apkUrl && (
-              <p id="get-the-app" className="about-note">
-                {about.comingSoon}
-              </p>
-            )}
           </div>
         </div>
       </section>

@@ -22,17 +22,6 @@ export const site = {
   year: 2026,
 };
 
-/**
- * Where "Get the app" goes. Fill in apkUrl with the APK link (for example a
- * GitHub Releases asset) when it is ready. Until then, the button jumps to the
- * About section, which says the download is coming soon.
- */
-export const appRelease = {
-  apkUrl: "",
-};
-
-export const getAppHref = appRelease.apkUrl || "#get-the-app";
-
 export const logo = {
   src: "/images/brand/tactilelens-mark.png",
   width: 790,
@@ -49,6 +38,7 @@ export const hero = {
   title: "Turn printed math and text into Braille.",
   text: "TactileLens helps teachers scan lessons and worksheets and get accessible text and Braille (UEB for text, Nemeth for math).",
   cta: "Get the app",
+  ctaHref: "#download",
   image: {
     src: "/images/screens/hero-three-phones.png",
     width: 2400,
@@ -138,7 +128,54 @@ export const about = {
     "TactileLens is a student capstone project.",
     "We want to make lessons more accessible for blind and low-vision students, and save teachers time when they prepare Braille.",
   ],
-  // Shown while appRelease.apkUrl is empty.
-  comingSoon: "The Android app will be available to download here soon.",
 };
 
+
+/**
+ * The Android download.
+ *
+ * The APK is never stored in this project. "/download" is a redirect (see
+ * vercel.json) to the newest APK on GitHub Releases, so a new release is
+ * picked up without changing the site.
+ *
+ * For each new release, update `version`, `size` and `sha256` below.
+ * Get the SHA-256 with:
+ *   Windows:      certutil -hashfile TactileLens.apk SHA256
+ *   macOS/Linux:  shasum -a 256 TactileLens.apk
+ * While `sha256` is empty, the checksum box is hidden.
+ */
+export const download = {
+  eyebrow: "Download",
+  title: "Get TactileLens for Android",
+  intro: "Free to download. Install it on your Android phone in a few minutes.",
+
+  href: "/download",
+  releasesUrl: "https://github.com/Aaeyron/TactileLens/releases",
+  version: "1.0.0",
+  size: "about 560 MB",
+  minAndroid: "Android 8.0 or newer",
+  sha256: "",
+
+  buttonLabel: "Download APK",
+  releasesLabel: "All versions and release notes",
+  desktopNote: "Open this page on your Android phone to install.",
+  iosButton: "Android only",
+  iosNote: "TactileLens is not available for iPhone or iPad yet.",
+
+  stepsTitle: "How to install",
+  steps: [
+    "Tap Download APK and wait for the download to finish.",
+    "Open the file from your notifications or the Files app.",
+    "If Android asks, allow “Install unknown apps” for that app.",
+    "Tap Install, then Open.",
+  ],
+
+  notesTitle: "Good to know",
+  notes: [
+    "Android only. There is no iPhone or iPad version.",
+    "The app is not on the Play Store yet, so Android asks before installing it. This is normal for apps downloaded from a website.",
+    "The Braille has not yet been reviewed by a certified Braille expert. Please check it before sharing with students.",
+  ],
+  checksumLabel: "SHA-256 checksum",
+  checksumHelp: "Compare this with the checksum of the file you downloaded to make sure it is genuine.",
+};
