@@ -15,17 +15,18 @@ We built TactileLens as our capstone project. Our goal is to make lessons more a
 
 ## About the website
 
-The website introduces the app, shows real screens from it, and is where people will download it. It is a single page, kept simple and easy to read, including for people with low vision.
+The website introduces the app, shows real screens from it, and is where people download it. It is a single page, kept simple and easy to read, including for people with low vision.
 
 ### What's on the page
 
 | Section          | What it shows                                                                    |
 | ---------------- | -------------------------------------------------------------------------------- |
-| **Navbar**       | Logo, links to Features, How it works and About, and a **Get the app** button    |
+| **Navbar**       | Logo, links to Features, How it works and About, and a **Get the app** button that scrolls to Download |
 | **Hero**         | "Turn printed math and text into Braille." with three app screens                |
 | **Features**     | Scan any page · Braille you can trust · Works offline too                        |
 | **How it works** | The three steps of using the app, each with a real screenshot                    |
 | **App preview**  | A wider look at the app's screens                                                |
+| **Download**     | The APK download, install steps, safety notes and checksum                       |
 | **About**        | The capstone project, next to a Braille cell showing the letter "t"              |
 | **Footer**       | Logo and © 2026 TactileLens                                                      |
 
@@ -39,19 +40,31 @@ Braille is only shown once it is confirmed. Anything the app is unsure about is 
 
 ## Download the app
 
-TactileLens is an **Android** app. The download is **coming soon**.
+TactileLens is an **Android** app (Android 8.0 or newer, about 560 MB). Get it from the **Download** section of the website, or from [GitHub Releases](https://github.com/Aaeyron/TactileLens/releases).
 
-Until the APK is released, every **Get the app** button on the site jumps to a "coming soon" note in the About section.
+### How the download works
 
-**To turn on the download** (for maintainers), open [`src/content/site.ts`](src/content/site.ts) and paste the APK link here:
+- The **Get the app** buttons in the navbar and hero scroll to the **Download** section.
+- **Download APK** links to `/download`. On Vercel, that path redirects ([`vercel.json`](vercel.json)) to the newest APK on GitHub Releases:
+  `https://github.com/Aaeyron/TactileLens/releases/latest/download/TactileLens.apk`
+- The page adapts to the visitor's device:
+  - **Android:** the download button
+  - **iPhone and iPad:** a disabled "Android only" button
+  - **Desktop:** the button, plus a QR code to open the page on a phone
+- The section also shows 4 install steps, notes about installing outside the Play Store, the SHA-256 checksum with a copy button, and a note that the Braille is not yet expert-reviewed.
 
-```ts
-export const appRelease = {
-  apkUrl: "https://example.com/tactilelens.apk", // your real APK link
-};
-```
+> **Never commit an `.apk` file to this repository.** APKs are blocked by `.gitignore` and `.vercelignore`. The app is served only from GitHub Releases.
 
-Every **Get the app** button will then point to the APK, and the "coming soon" note will disappear.
+### Publishing a new version (for maintainers)
+
+1. In the [TactileLens app repo](https://github.com/Aaeyron/TactileLens), create a GitHub Release and attach the APK named exactly **`TactileLens.apk`**.
+2. Get its SHA-256 checksum:
+   - Windows: `certutil -hashfile TactileLens.apk SHA256`
+   - macOS/Linux: `shasum -a 256 TactileLens.apk`
+3. In [`src/content/site.ts`](src/content/site.ts), update `version`, `size` and `sha256` in `download`. The checksum box stays hidden while `sha256` is empty.
+4. Deploy, then open `https://<your-site>/download` on an Android phone and check that the APK starts downloading.
+
+`/download` only works on Vercel, because the redirect lives in `vercel.json`. With `npm run dev`, that link shows a 404 page.
 
 ## Run the website locally
 
@@ -98,6 +111,7 @@ TactileLens-Website/
 │   │   ├── favicon.ico            Browser tab icon
 │   │   └── apple-icon.png         Phone home-screen icon
 │   ├── components/
+│   │   ├── DownloadPanel.tsx      Download button, QR code and checksum copy
 │   │   ├── SiteHeader.tsx         Navbar
 │   │   └── SiteFooter.tsx         Footer
 │   ├── content/
@@ -112,6 +126,7 @@ TactileLens-Website/
 ├── scripts/
 │   ├── check-contrast.mjs         Colour contrast check
 │   └── screenshots.mjs            Takes page screenshots for review
+├── vercel.json                    /download redirect to GitHub Releases
 ├── README.md                      You are here
 └── package.json                   Commands and dependencies
 ```

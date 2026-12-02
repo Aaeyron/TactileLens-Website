@@ -43,8 +43,13 @@ No other accent colours. White text only on the blue hero and blue buttons.
 4. How it works: three numbered steps in columns, each with a straight (not
    tilted) phone screenshot (the `*_framed.png` files).
 5. App preview: the slanted stack image, full width, with a short caption.
-6. About: two or three sentences about the capstone project.
-7. Footer: logo and "© 2026 TactileLens" (no links).
+6. Download: the "Download APK" button (brand blue, white text, 12px corners,
+   download icon) linking to `/download`, version and size below it, 4 install
+   steps, trust notes and the SHA-256 with a copy button. iPhone/iPad get a
+   disabled "Android only" button. Desktop gets a QR code (inline SVG). The
+   navbar and hero "Get the app" buttons scroll here. Never commit an APK.
+7. About: two or three sentences about the capstone project.
+8. Footer: logo and "© 2026 TactileLens" (no links).
 
 ## Images
 
