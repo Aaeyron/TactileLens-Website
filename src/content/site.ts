@@ -35,10 +35,18 @@ export const navLinks = [
 ];
 
 export const hero = {
+  badge: "Android app · UEB & Nemeth Braille",
   title: "Turn printed math and text into Braille.",
   text: "TactileLens helps teachers scan lessons and worksheets and get accessible text and Braille (UEB for text, Nemeth for math).",
   cta: "Get the app",
   ctaHref: "#download",
+  secondaryCta: "How it works",
+  secondaryCtaHref: "#how-it-works",
+  highlights: [
+    "UEB text & Nemeth math",
+    "Offline Guest mode",
+    "Android 8.0 or newer",
+  ],
   image: {
     src: "/images/screens/hero-three-phones.png",
     width: 2400,

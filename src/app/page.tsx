@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Camera, Info, ShieldCheck, WifiOff } from "lucide-react";
+import { ArrowDown, Camera, Info, ShieldCheck, WifiOff } from "lucide-react";
 import { Checksum, DownloadAction } from "@/components/DownloadPanel";
 import { about, download, features, hero, preview, steps } from "@/content/site";
 
@@ -24,14 +24,28 @@ const brailleT = [false, true, true, true, true, false];
 export default function HomePage() {
   return (
     <>
-      {/* Hero: centred text, then the phones overlapping into the next section */}
+      {/* Hero: split layout on desktop, stacked on mobile */}
       <section className="hero" id="top" aria-labelledby="hero-title">
         <div className="container hero-inner">
-          <h1 id="hero-title">{hero.title}</h1>
-          <p className="hero-lead">{hero.text}</p>
-          <a href={hero.ctaHref} className="button button-white">
-            {hero.cta}
-          </a>
+          <div className="hero-copy">
+            <p className="hero-eyebrow">{hero.badge}</p>
+            <h1 id="hero-title">{hero.title}</h1>
+            <p className="hero-lead">{hero.text}</p>
+            <div className="hero-actions">
+              <a href={hero.ctaHref} className="button button-white">
+                {hero.cta}
+              </a>
+              <a href={hero.secondaryCtaHref} className="hero-link">
+                <span>{hero.secondaryCta}</span>
+                <ArrowDown size={17} strokeWidth={2} aria-hidden="true" />
+              </a>
+            </div>
+            <ul className="hero-highlights" role="list">
+              {hero.highlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
           <div className="hero-visual">
             <Image
               src={hero.image.src}
@@ -39,7 +53,7 @@ export default function HomePage() {
               height={hero.image.height}
               alt={hero.image.alt}
               className="hero-image float"
-              sizes="(min-width: 900px) 1400px, 160vw"
+              sizes="(min-width: 1100px) 620px, (min-width: 960px) 48vw, 92vw"
               preload
             />
           </div>

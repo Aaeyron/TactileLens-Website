@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Download, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { hero, logo, navLinks, site } from "@/content/site";
 
 const observedSections = ["top", "features", "how-it-works", "download", "about"];
@@ -110,8 +110,7 @@ export default function SiteHeader() {
 
         <div className="header-actions">
           <Link href={`/${hero.ctaHref}`} className="button button-blue header-cta" onClick={closeMenu}>
-            <Download size={17} strokeWidth={2.25} aria-hidden="true" />
-            <span>{hero.cta}</span>
+            {hero.cta}
           </Link>
 
           <button
