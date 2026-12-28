@@ -24,38 +24,94 @@ const brailleT = [false, true, true, true, true, false];
 export default function HomePage() {
   return (
     <>
-      {/* Hero: split layout on desktop, stacked on mobile */}
+      {/* Hero: freestyle blue-to-white transition so the phones stand out on light */}
       <section className="hero" id="top" aria-labelledby="hero-title">
-        <div className="container hero-inner">
-          <div className="hero-copy">
-            <p className="hero-eyebrow">{hero.badge}</p>
-            <h1 id="hero-title">{hero.title}</h1>
-            <p className="hero-lead">{hero.text}</p>
-            <div className="hero-actions">
-              <a href={hero.ctaHref} className="button button-white">
-                {hero.cta}
-              </a>
-              <a href={hero.secondaryCtaHref} className="hero-link">
-                <span>{hero.secondaryCta}</span>
-                <ArrowDown size={17} strokeWidth={2} aria-hidden="true" />
-              </a>
+        {/* Desktop layered S-curve backdrop (blue left, white/light right) */}
+        <svg
+          className="hero-backdrop-desktop"
+          viewBox="0 0 1440 760"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="heroBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#165cc4" />
+              <stop offset="100%" stopColor="#003797" />
+            </linearGradient>
+            <pattern id="heroDotsWhite" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.4" fill="#ffffff" fillOpacity="0.11" />
+            </pattern>
+          </defs>
+          {/* Soft layered secondary sweep */}
+          <path
+            d="M 0 0 L 845 0 C 805 210, 880 470, 765 760 L 0 760 Z"
+            fill="#165cc4"
+            fillOpacity="0.12"
+          />
+          {/* Main brand blue S-curve */}
+          <path
+            d="M 0 0 L 805 0 C 755 220, 835 480, 725 760 L 0 760 Z"
+            fill="url(#heroBlueGrad)"
+          />
+          <path
+            d="M 0 0 L 805 0 C 755 220, 835 480, 725 760 L 0 760 Z"
+            fill="url(#heroDotsWhite)"
+          />
+        </svg>
+
+        <div className="hero-inner">
+          <div className="hero-copy-wrap">
+            <div className="hero-copy">
+              <p className="hero-eyebrow">{hero.badge}</p>
+              <h1 id="hero-title">{hero.title}</h1>
+              <p className="hero-lead">{hero.text}</p>
+              <div className="hero-actions">
+                <a href={hero.ctaHref} className="button button-white">
+                  {hero.cta}
+                </a>
+                <a href={hero.secondaryCtaHref} className="hero-link">
+                  <span>{hero.secondaryCta}</span>
+                  <ArrowDown size={17} strokeWidth={2} aria-hidden="true" />
+                </a>
+              </div>
+              <ul className="hero-highlights" role="list">
+                {hero.highlights.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
-            <ul className="hero-highlights" role="list">
-              {hero.highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+
+            {/* Mobile/tablet freestyle wave transition into the white phone stage */}
+            <svg
+              className="hero-wave-mobile"
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 0 56 C 320 128, 660 8, 1040 72 C 1220 102, 1360 88, 1440 62 L 1440 120 L 0 120 Z"
+                fill="#ffffff"
+                fillOpacity="0.28"
+              />
+              <path
+                d="M 0 78 C 360 132, 700 22, 1080 86 C 1250 114, 1370 96, 1440 76 L 1440 120 L 0 120 Z"
+                fill="#ffffff"
+              />
+            </svg>
           </div>
-          <div className="hero-visual">
-            <Image
-              src={hero.image.src}
-              width={hero.image.width}
-              height={hero.image.height}
-              alt={hero.image.alt}
-              className="hero-image float"
-              sizes="(min-width: 1100px) 620px, (min-width: 960px) 48vw, 92vw"
-              preload
-            />
+
+          <div className="hero-stage">
+            <div className="hero-visual">
+              <Image
+                src={hero.image.src}
+                width={hero.image.width}
+                height={hero.image.height}
+                alt={hero.image.alt}
+                className="hero-image float"
+                sizes="(min-width: 1100px) 620px, (min-width: 960px) 48vw, 92vw"
+                preload
+              />
+            </div>
           </div>
         </div>
       </section>
