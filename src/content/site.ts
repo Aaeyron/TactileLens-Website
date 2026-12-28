@@ -63,17 +63,20 @@ export const features = {
     {
       icon: "scan",
       title: "Scan any page",
-      text: "Point your phone camera at a printed page.",
+      text: "Point your Android camera at a printed lesson or worksheet to get accessible text and Braille.",
+      points: ["UEB Braille for English text", "Nemeth Braille for math"],
     },
     {
       icon: "check",
       title: "Braille you can trust",
-      text: "Braille is shown only when it is confirmed. Anything unsure is held for review, never guessed.",
+      text: "Braille is shown only when it is confirmed. Anything the app is unsure about is never guessed.",
+      points: ["Confirmed before display", "Uncertain lines held for review"],
     },
     {
       icon: "offline",
       title: "Works offline too",
-      text: "Guest mode scans on the phone with no internet. Signing in uses online scanning.",
+      text: "Prepare lessons anywhere, even in classrooms without reliable Wi-Fi or mobile data.",
+      points: ["Guest mode scans on the phone", "Sign in to use online scanning"],
     },
   ],
 } as const;

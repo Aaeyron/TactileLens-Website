@@ -116,24 +116,80 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features: one white panel, split into three by thin lines */}
+      {/* Features: open balanced layout with a subtle freestyle wave, no heavy boxes */}
       <section className="section section-features" id="features" aria-labelledby="features-title">
-        <div className="container">
+        <svg
+          className="features-shape"
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M 0 120 C 340 20, 620 240, 1020 130 C 1220 75, 1360 110, 1440 145 L 1440 320 L 0 320 Z"
+            fill="#ffffff"
+            fillOpacity="0.85"
+          />
+          <path
+            d="M 0 185 C 380 85, 720 275, 1120 165 C 1280 120, 1380 145, 1440 175 L 1440 320 L 0 320 Z"
+            fill="#165cc4"
+            fillOpacity="0.045"
+          />
+        </svg>
+
+        <div className="container features-content">
           <SectionHeading id="features-title" eyebrow={features.eyebrow} title={features.title} intro={features.intro} />
-          <ul className="feature-panel" role="list">
-            {features.items.map((item) => {
-              const Icon = featureIcons[item.icon];
-              return (
-                <li key={item.title} className="feature">
-                  <span className="feature-icon" aria-hidden="true">
-                    <Icon size={24} strokeWidth={2} />
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </li>
-              );
-            })}
-          </ul>
+
+          <div className="features-flow">
+            {/* Subtle freestyle wave connecting the three feature emblems on desktop */}
+            <svg
+              className="features-connector"
+              viewBox="0 0 1000 56"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 60 28 C 220 4, 340 52, 500 28 C 660 4, 780 52, 940 28"
+                fill="none"
+                stroke="#003797"
+                strokeOpacity="0.18"
+                strokeWidth="2"
+                strokeDasharray="6 8"
+              />
+            </svg>
+
+            <ul className="feature-list" role="list">
+              {features.items.map((item, index) => {
+                const Icon = featureIcons[item.icon];
+                return (
+                  <li key={item.title} className="feature-item">
+                    <div className="feature-marker">
+                      <span className="feature-emblem" aria-hidden="true">
+                        <Icon size={22} strokeWidth={2} />
+                      </span>
+                      <span className="feature-num" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p className="feature-desc">{item.text}</p>
+                    <ul className="feature-points" role="list">
+                      {item.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="features-strip" aria-hidden="true">
+            <span className="features-strip-label">Printed math</span>
+            <span className="features-strip-eq">2x + 5 = 17</span>
+            <span className="features-strip-arrow">→</span>
+            <span className="features-strip-label">Nemeth Braille</span>
+            <span className="features-strip-braille">⠼⠆⠭⠬⠢⠀⠨⠅⠀⠼⠂⠶</span>
+          </div>
         </div>
       </section>
 
