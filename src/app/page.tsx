@@ -1,9 +1,7 @@
 import Image from "next/image";
-import { ArrowDown, Camera, Info, ShieldCheck, WifiOff } from "lucide-react";
+import { ArrowDown, Check, Cloud, Info, WifiOff } from "lucide-react";
 import { Checksum, DownloadAction } from "@/components/DownloadPanel";
 import { about, download, features, hero, preview, steps } from "@/content/site";
-
-const featureIcons = { scan: Camera, check: ShieldCheck, offline: WifiOff };
 
 type SectionHeadingProps = { id: string; eyebrow: string; title: string; intro?: string; align?: "center" | "start" };
 
@@ -116,80 +114,141 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features: open balanced layout with a subtle freestyle wave, no heavy boxes */}
+      {/* Features: full-width alternating editorial rows with light visual frames and line details */}
       <section className="section section-features" id="features" aria-labelledby="features-title">
-        <svg
-          className="features-shape"
-          viewBox="0 0 1440 320"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M 0 120 C 340 20, 620 240, 1020 130 C 1220 75, 1360 110, 1440 145 L 1440 320 L 0 320 Z"
-            fill="#ffffff"
-            fillOpacity="0.85"
-          />
-          <path
-            d="M 0 185 C 380 85, 720 275, 1120 165 C 1280 120, 1380 145, 1440 175 L 1440 320 L 0 320 Z"
-            fill="#165cc4"
-            fillOpacity="0.045"
-          />
-        </svg>
-
-        <div className="container features-content">
+        <div className="container">
           <SectionHeading id="features-title" eyebrow={features.eyebrow} title={features.title} intro={features.intro} />
 
-          <div className="features-flow">
-            {/* Subtle freestyle wave connecting the three feature emblems on desktop */}
-            <svg
-              className="features-connector"
-              viewBox="0 0 1000 56"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 60 28 C 220 4, 340 52, 500 28 C 660 4, 780 52, 940 28"
-                fill="none"
-                stroke="#003797"
-                strokeOpacity="0.18"
-                strokeWidth="2"
-                strokeDasharray="6 8"
-              />
-            </svg>
-
-            <ul className="feature-list" role="list">
-              {features.items.map((item, index) => {
-                const Icon = featureIcons[item.icon];
-                return (
-                  <li key={item.title} className="feature-item">
-                    <div className="feature-marker">
-                      <span className="feature-emblem" aria-hidden="true">
-                        <Icon size={22} strokeWidth={2} />
-                      </span>
-                      <span className="feature-num" aria-hidden="true">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+          <ol className="feature-rows" role="list">
+            {/* 01 · Scan any page (copy left, visual right) */}
+            <li className="feature-row">
+              <div className="feature-row-copy">
+                <p className="feature-row-num" aria-hidden="true">
+                  <span>01</span>
+                  <svg className="num-flourish" viewBox="0 0 48 10" fill="none">
+                    <path d="M2 7C14 2 32 2 46 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </p>
+                <h3>{features.items[0].title}</h3>
+                <p className="feature-row-text">{features.items[0].text}</p>
+                <p className="feature-row-meta">{features.items[0].points.join(" · ")}</p>
+              </div>
+              <div className="feature-row-visual feature-row-visual--one" aria-hidden="true">
+                <div className="visual-card">
+                  {/* Delicate corner frame brackets echoing the app's camera scanner */}
+                  <svg className="visual-doodle visual-doodle--corners" viewBox="0 0 320 220" fill="none" preserveAspectRatio="none">
+                    <path d="M14 34V18C14 15.8 15.8 14 18 14H34" stroke="#165cc4" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M306 34V18C306 15.8 304.2 14 302 14H286" stroke="#165cc4" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M14 186V202C14 204.2 15.8 206 18 206H34" stroke="#165cc4" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M306 186V202C306 204.2 304.2 206 302 206H286" stroke="#165cc4" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                  <div className="visual-translate">
+                    <div className="visual-translate-block">
+                      <span className="visual-label">Printed math</span>
+                      <span className="visual-eq">2x + 5 = 17</span>
                     </div>
-                    <h3>{item.title}</h3>
-                    <p className="feature-desc">{item.text}</p>
-                    <ul className="feature-points" role="list">
-                      {item.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+                    <div className="visual-translate-rule">
+                      <svg className="visual-curve-arrow" viewBox="0 0 180 28" fill="none">
+                        <path d="M4 14C46 2 118 26 168 14" stroke="#003797" strokeOpacity="0.4" strokeWidth="1.75" strokeLinecap="round" strokeDasharray="4 5" />
+                        <path d="M161 9L170 14L162 20" stroke="#003797" strokeOpacity="0.6" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span className="visual-rule-tag">UEB &amp; Nemeth</span>
+                    </div>
+                    <div className="visual-translate-block">
+                      <span className="visual-label">Braille output</span>
+                      <span className="visual-braille">⠼⠆⠭⠬⠢⠀⠨⠅⠀⠼⠂⠶</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
 
-          <div className="features-strip" aria-hidden="true">
-            <span className="features-strip-label">Printed math</span>
-            <span className="features-strip-eq">2x + 5 = 17</span>
-            <span className="features-strip-arrow">→</span>
-            <span className="features-strip-label">Nemeth Braille</span>
-            <span className="features-strip-braille">⠼⠆⠭⠬⠢⠀⠨⠅⠀⠼⠂⠶</span>
-          </div>
+            {/* 02 · Braille you can trust (visual left, copy right) */}
+            <li className="feature-row feature-row--reverse">
+              <div className="feature-row-copy">
+                <p className="feature-row-num" aria-hidden="true">
+                  <span>02</span>
+                  <svg className="num-flourish" viewBox="0 0 48 10" fill="none">
+                    <path d="M2 7C14 2 32 2 46 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </p>
+                <h3>{features.items[1].title}</h3>
+                <p className="feature-row-text">{features.items[1].text}</p>
+                <p className="feature-row-meta">{features.items[1].points.join(" · ")}</p>
+              </div>
+              <div className="feature-row-visual feature-row-visual--two" aria-hidden="true">
+                <div className="visual-card">
+                  <div className="visual-gate">
+                    <div className="visual-gate-item visual-gate-item--confirmed">
+                      <div className="visual-gate-head">
+                        <span className="visual-gate-badge">
+                          <Check size={15} strokeWidth={2.5} />
+                          Confirmed
+                        </span>
+                        <span className="visual-gate-sub">Shown immediately</span>
+                      </div>
+                      <p className="visual-gate-braille">⠼⠆⠭⠬⠢⠀⠨⠅⠀⠼⠂⠶</p>
+                      <svg className="visual-wave-underline" viewBox="0 0 180 10" fill="none">
+                        <path d="M2 6C22 1 42 10 62 5C82 0 102 10 122 5C142 0 162 9 178 4" stroke="#165cc4" strokeOpacity="0.4" strokeWidth="1.75" strokeLinecap="round" />
+                      </svg>
+                    </div>
+
+                    <div className="visual-gate-item visual-gate-item--held">
+                      <div className="visual-gate-head">
+                        <span className="visual-gate-badge visual-gate-badge--muted">Held for review</span>
+                        <span className="visual-gate-sub">Never guessed</span>
+                      </div>
+                      <div className="visual-gate-dots">
+                        <span /><span /><span /><span /><span /><span />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            {/* 03 · Works offline too (copy left, visual right) */}
+            <li className="feature-row">
+              <div className="feature-row-copy">
+                <p className="feature-row-num" aria-hidden="true">
+                  <span>03</span>
+                  <svg className="num-flourish" viewBox="0 0 48 10" fill="none">
+                    <path d="M2 7C14 2 32 2 46 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </p>
+                <h3>{features.items[2].title}</h3>
+                <p className="feature-row-text">{features.items[2].text}</p>
+                <p className="feature-row-meta">{features.items[2].points.join(" · ")}</p>
+              </div>
+              <div className="feature-row-visual feature-row-visual--three" aria-hidden="true">
+                <div className="visual-card">
+                  {/* Curved dashed bridge arching between offline and online modes */}
+                  <svg className="visual-bridge" viewBox="0 0 260 32" fill="none">
+                    <path d="M24 26C86 2 174 2 236 26" stroke="#003797" strokeOpacity="0.32" strokeWidth="1.75" strokeLinecap="round" strokeDasharray="5 6" />
+                    <circle cx="24" cy="26" r="3.5" fill="#003797" />
+                    <circle cx="236" cy="26" r="3.5" fill="#165cc4" fillOpacity="0.5" />
+                  </svg>
+                  <div className="visual-modes">
+                    <div className="visual-mode visual-mode--offline">
+                      <span className="visual-mode-icon">
+                        <WifiOff size={22} strokeWidth={2} />
+                      </span>
+                      <p className="visual-mode-title">Guest mode</p>
+                      <p className="visual-mode-sub">Offline · On-device scan</p>
+                    </div>
+                    <div className="visual-mode-divider" />
+                    <div className="visual-mode">
+                      <span className="visual-mode-icon visual-mode-icon--light">
+                        <Cloud size={22} strokeWidth={2} />
+                      </span>
+                      <p className="visual-mode-title">Signed in</p>
+                      <p className="visual-mode-sub">Online · Google or email</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
